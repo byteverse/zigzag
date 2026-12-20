@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
@@ -5,10 +6,15 @@ module Main where
 
 import Data.Word.Zigzag
 
-import Numeric.Natural (Natural)
+import Test.QuickCheck ((===))
 import Test.Tasty (TestTree, defaultMain, testGroup)
 import Test.Tasty.HUnit (testCase, (@=?))
-import Test.Tasty.QuickCheck (Arbitrary (..), suchThat, testProperty, (===))
+import Test.Tasty.QuickCheck (testProperty)
+
+#if !MIN_VERSION_QuickCheck(2,17,0)
+import Numeric.Natural (Natural)
+import Test.QuickCheck (Arbitrary (..), suchThat)
+#endif
 
 main :: IO ()
 main = defaultMain tests
@@ -77,9 +83,11 @@ tests =
         ]
     ]
 
+#if !MIN_VERSION_QuickCheck(2,17,0)
 instance Arbitrary Natural where
   arbitrary = fromIntegral @Integer @Natural <$> arbitrary `suchThat` (>= 0)
   shrink =
     fmap (fromIntegral @Integer @Natural)
       . shrink
       . fromIntegral @Natural @Integer
+#endif
